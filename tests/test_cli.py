@@ -1,16 +1,19 @@
 import json
+import re
 
 from typer.testing import CliRunner
 
 from llm_loadtest import __version__
 from llm_loadtest.cli import app
 
-runner = CliRunner()
+runner = CliRunner(env={"COLUMNS": "200"})
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
 def test_version_and_help():
     assert __version__ in runner.invoke(app, ["--version"]).output
-    out = runner.invoke(app, ["run", "--help"]).output
+    # Typer/rich force colors on CI (GITHUB_ACTIONS), which splits option names with ANSI codes.
+    out = ANSI.sub("", runner.invoke(app, ["run", "--help"]).output)
     assert "--concurrency" in out and "--slo-ttft-ms" in out
 
 
