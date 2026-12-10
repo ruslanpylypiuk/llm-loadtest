@@ -11,7 +11,7 @@ ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
 def test_version_and_help():
-    assert __version__ in runner.invoke(app, ["--version"]).output
+    assert __version__ in ANSI.sub("", runner.invoke(app, ["--version"]).output)
     # Typer/rich force colors on CI (GITHUB_ACTIONS), which splits option names with ANSI codes.
     out = ANSI.sub("", runner.invoke(app, ["run", "--help"]).output)
     assert "--concurrency" in out and "--slo-ttft-ms" in out
